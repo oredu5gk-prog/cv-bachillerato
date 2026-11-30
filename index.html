@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi CV paso a paso</title>
+<meta name="description" content="Plantilla interactiva para que alumnos de bachillerato llenen su currículum en 5 rubros y lo descarguen en PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --bg:#f3f5fa; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#dfe5ee;
+  --pri:#2b59c3; --pri-ink:#ffffff; --pri-soft:#e9effc; --ok:#15803d; --ok-soft:#e8f6ec;
+  --warn:#9a3412; --warn-bg:#fff4e8; --rad:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.25}
+
+/* ---------- Encabezado ---------- */
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.top-in{max-width:1400px;margin:0 auto;padding:12px 16px 0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:19px;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.saved{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.saved i{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
+.saved.on i{background:var(--ok)}
+.stepper{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}
+.st{flex:1 0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap}
+.st b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#eef2f7;color:var(--muted);font-size:12px;flex:none}
+.st.cur{border-color:var(--pri);color:var(--pri);background:var(--pri-soft);font-weight:600}
+.st.cur b{background:var(--pri);color:#fff}
+.st.ok b{background:var(--ok);color:#fff}
+
+/* ---------- Distribución ---------- */
+.layout{max-width:1400px;margin:0 auto;padding:18px 16px 90px;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,520px);gap:22px;align-items:start}
+.preview{position:sticky;top:120px;background:#e4e9f2;border-radius:var(--rad);padding:14px;max-height:calc(100vh - 136px);overflow:auto}
+.prev-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted);font-weight:600}
+.preview .prev-close{display:none}
+.prev-wrap{overflow:hidden;width:100%}
+.scaler{width:794px;transform-origin:0 0}
+.mobile-bar{display:none}
+
+@media (max-width:1000px){
+  .top{position:static}
+  .layout{grid-template-columns:1fr}
+  .preview{display:none}
+  body.show-prev{overflow:hidden}
+  body.show-prev .preview{display:block;position:fixed;inset:0;z-index:60;border-radius:0;max-height:none;top:0;padding:12px}
+  .preview .prev-close{display:inline-flex}
+  .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:10px 16px;gap:10px}
+  .mobile-bar .btn{flex:1}
+}
+
+/* ---------- Formulario ---------- */
+.step{display:none}
+.step.cur{display:block}
+.step-head{margin:4px 0 14px}
+.step-num{font-size:12.5px;font-weight:600;color:var(--pri);text-transform:uppercase;letter-spacing:.06em}
+.step-head h2{margin:2px 0 6px;font-size:24px}
+.step-head p{margin:0;color:var(--muted);max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 4px;font-size:16.5px}
+.card > .hint:first-of-type{margin-top:0}
+.hint{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+.q{padding:14px 0;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0;padding-top:4px}
+.q-t{font-weight:600;margin-bottom:2px;display:flex;gap:8px}
+.q-t .n{flex:none;width:22px;height:22px;border-radius:6px;background:var(--pri-soft);color:var(--pri);font-size:12px;display:grid;place-items:center;margin-top:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px}
+@media (max-width:640px){.row,.row3{grid-template-columns:1fr}}
+.f{margin-bottom:12px;min-width:0}
+.f label,.lbl{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.req{color:#c2410c}
+input[type=text],input[type=email],input[type=tel],input[type=number],input:not([type]),select,textarea{
+  width:100%;border:1px solid #cfd7e3;border-radius:10px;padding:10px 12px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:84px}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(43,89,195,.15)}
+.counter{font-size:12px;color:var(--muted);text-align:right;margin-top:3px}
+.counter.bad{color:#c2410c}
+.counter.good{color:var(--ok)}
+.rev{font-size:13px;margin-top:6px;border-radius:10px;padding:8px 12px;display:none}
+.rev.show{display:block}
+.rev.ok{background:var(--ok-soft);color:#14532d}
+.rev.bad{background:#fdecec;color:#991b1b;border:1px solid #f6c9c9}
+.rev.tip{background:#eef4ff;color:#1e3a8a}
+.rev b{display:block;margin-bottom:2px}
+.rev ul{margin:2px 0 0;padding-left:18px}
+.rev .tips{color:#1e3a8a;margin-top:4px}
+.medio-fb{display:grid;gap:6px;margin-top:12px}
+.medio-fb div{font-size:13.5px;border-radius:10px;padding:8px 12px}
+.medio-fb .si{background:var(--ok-soft);color:#14532d}
+.medio-fb .no{background:#fdecec;color:#991b1b}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid #cfd7e3;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13.5px;transition:all .12s}
+.chip:hover{border-color:var(--pri)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chip.on::before{content:"✓ "}
+.custom{display:flex;gap:8px;margin-top:10px;max-width:420px}
+.custom input{flex:1}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;background:var(--pri);color:var(--pri-ink)}
+.btn:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:var(--ink);border-color:#cfd7e3}
+.btn.soft{background:var(--pri-soft);color:var(--pri)}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn.big{padding:14px 22px;font-size:16px}
+.btn.danger{background:#fff;color:#b91c1c;border-color:#f3c4c4}
+.btn-x{border:0;background:none;color:#b91c1c;font-size:13px;cursor:pointer;font-weight:600;padding:4px}
+
+.rep-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px 2px;margin-bottom:10px;background:#fafbfd}
+.rep-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#fafbfd;margin-bottom:12px}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--pri)}
+.tipbox{background:var(--pri-soft);border-radius:12px;padding:12px 14px;font-size:13.5px;margin-bottom:12px}
+.tipbox ul{margin:6px 0 0;padding-left:18px}
+
+.photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.photo-img{width:92px;height:92px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center;border:1px dashed #cfd7e3}
+.photo-img img{width:100%;height:100%;object-fit:cover}
+
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.comp{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.comp.on{border-color:var(--pri);box-shadow:0 0 0 2px rgba(43,89,195,.12)}
+.comp-h{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;border:0;background:none;padding:12px;cursor:pointer}
+.comp-h .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid #b6c1d1;flex:none;display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px}
+.comp.on .bx{background:var(--pri);border-color:var(--pri)}
+.comp-h small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.comp-b{padding:0 12px 12px}
+.comp-b textarea{min-height:70px;font-size:14px}
+.status-line{font-size:13px;font-weight:600;margin:0 0 12px;color:var(--muted)}
+.status-line.good{color:var(--ok)}
+
+.dig{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+.dig:first-child{border-top:0}
+.seg{display:inline-flex;border:1px solid #cfd7e3;border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:6px 10px;font-size:12.5px;cursor:pointer;border-left:1px solid #e3e8ef}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--pri);color:#fff}
+
+.logro{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.logro.filled{border-color:#a7d3b3;background:#fbfefc}
+.logro .q-t{margin-bottom:8px}
+
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:640px){.tpls{grid-template-columns:1fr}}
+.tpl{border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;cursor:pointer;text-align:left}
+.tpl.on{border-color:var(--pri)}
+.tpl .mini{height:84px;border-radius:6px;background:#f1f4f9;margin-bottom:8px;position:relative;overflow:hidden}
+.tpl b{display:block;font-size:14px}
+.tpl small{color:var(--muted);font-size:12.5px}
+.mini.m-moderno::before{content:"";position:absolute;left:0;top:22px;bottom:0;width:34%;background:var(--sw,#2b59c3);opacity:.18}
+.mini.m-moderno::after{content:"";position:absolute;left:8px;right:8px;top:8px;height:8px;border-radius:3px;background:var(--sw,#2b59c3)}
+.mini.m-creativo::before{content:"";position:absolute;left:0;right:0;top:0;height:28px;background:var(--sw,#2b59c3)}
+.mini.m-creativo::after{content:"";position:absolute;right:0;top:28px;bottom:0;width:30%;border-left:2px solid #dfe5ee}
+.mini.m-clasico::before{content:"";position:absolute;left:30%;right:30%;top:10px;height:8px;border-radius:3px;background:#334155}
+.mini.m-clasico::after{content:"";position:absolute;left:10px;right:10px;top:30px;height:2px;background:var(--sw,#2b59c3);box-shadow:0 18px 0 var(--sw,#2b59c3),0 36px 0 var(--sw,#2b59c3)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #cfd7e3;cursor:pointer}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+
+.pend{border:1px solid #f5d4b5;background:var(--warn-bg);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.pend b{color:var(--warn)}
+.pend ul{margin:6px 0 8px;padding-left:18px;font-size:14px}
+.allok{background:var(--ok-soft);border:1px solid #b7dfc2;color:#14532d;border-radius:12px;padding:14px;font-weight:600}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.warnbox{background:var(--warn-bg);border:1px solid #f5d4b5;color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.warnbox ul{margin:4px 0 0;padding-left:18px}
+.hide{display:none!important}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);background:#1e293b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:90;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Currículum (hoja A4 = 794 px) ---------- */
+.cv{--acc:#2b59c3;--acc-soft:rgba(43,89,195,.09);width:794px;min-height:1123px;background:#fff;color:#1f2937;font-family:Inter,Arial,sans-serif;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(15,23,42,.14)}
+.cv.exporting{min-height:1050px;box-shadow:none}
+.cv-head{display:flex;align-items:center;gap:22px;padding:34px 40px 22px;border-bottom:4px solid var(--acc)}
+.cv-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--acc)}
+.cv-name{font-size:28px;font-weight:700;line-height:1.15;margin:0;color:var(--acc)}
+.cv-tag{font-size:13.5px;color:#475569;margin-top:5px}
+.cv-hcontact{display:none;font-size:12px;color:#475569;margin-top:8px}
+.cv-body{flex:1;display:grid;grid-template-columns:250px 1fr}
+.cv-side{background:var(--acc-soft);padding:24px 22px}
+.cv-main{padding:24px 36px 30px 30px}
+.cv-sec{margin-bottom:18px}
+.cv-sec-title{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);border-bottom:1.5px solid var(--acc);padding-bottom:4px;margin:0 0 9px}
+.cv-item{margin-bottom:11px}
+.cv-it-title{font-weight:700;font-size:13px;color:#111827}
+.cv-it-meta{color:#64748b;font-size:11.5px}
+.cv-it-text{margin-top:2px}
+.cv p{margin:0}
+.cv-tags span{display:inline-block;background:#fff;border:1px solid var(--acc);color:var(--acc);border-radius:20px;padding:1px 9px;margin:0 4px 5px 0;font-size:11.5px}
+.ci{margin-bottom:7px;word-break:break-word}
+.ci b{display:block;font-size:10px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.dots{flex:none;white-space:nowrap}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#cbd5e1;margin-left:3px}
+.dots span.on{background:var(--acc)}
+.cv ul.cv-list{margin:0;padding-left:16px}
+.cv ul.cv-list li{margin-bottom:6px}
+.ph{color:#94a3b8;font-style:italic}
+.badge{display:inline-block;font-size:10.5px;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600;vertical-align:1px}
+
+/* Plantilla: Creativa */
+.tpl-creativo .cv-head{background:var(--acc);border-bottom:0}
+.tpl-creativo .cv-name{color:#fff}
+.tpl-creativo .cv-tag{color:rgba(255,255,255,.88)}
+.tpl-creativo .cv-photo{border-color:#fff}
+.tpl-creativo .cv-body{grid-template-columns:1fr 240px}
+.tpl-creativo .cv-side{order:2;background:#f8fafc;border-left:1px solid #e2e8f0}
+.tpl-creativo .cv-main{order:1;padding:26px 30px 30px 40px}
+.tpl-creativo .cv-sec-title{border-bottom:0;background:var(--acc-soft);padding:4px 8px;border-radius:4px}
+
+/* Plantilla: Clásica */
+.tpl-clasico .cv-head{flex-direction:column;text-align:center;gap:10px;border-bottom:1px solid #cbd5e1;margin:0 40px;padding:34px 0 18px}
+.tpl-clasico .cv-name{font-family:Merriweather,Georgia,serif;color:#111827;font-size:26px}
+.tpl-clasico .cv-photo{width:92px;height:92px;border-width:2px}
+.tpl-clasico .cv-hcontact{display:block}
+.tpl-clasico .cv-body{display:flex;flex-direction:column;padding:18px 40px 30px}
+.tpl-clasico .cv-main{padding:0}
+.tpl-clasico .cv-side{order:2;background:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.tpl-clasico .side-contact{display:none}
+.tpl-clasico .cv-sec-title{font-family:Merriweather,Georgia,serif;letter-spacing:.04em;text-transform:none;font-size:14px;color:#111827;border-bottom-color:var(--acc)}
+
+/* ---------- Impresión (respaldo) ---------- */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .top,.form-col,.mobile-bar,.prev-head,.toast{display:none!important}
+  .layout{display:block;padding:0;max-width:none}
+  .preview{display:block!important;position:static!important;background:none;padding:0;max-height:none;overflow:visible}
+  .prev-wrap{height:auto!important;overflow:visible}
+  .scaler{transform:none!important}
+  .cv{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv-item{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div>
+        <h1>Mi CV paso a paso</h1>
+        <p>Llena los 5 rubros, elige un diseño y descarga tu currículum en PDF.</p>
+      </div>
+      <div class="saved" id="saved"><i></i><span>Tu avance se guarda en este navegador</span></div>
+    </div>
+    <nav class="stepper" id="stepper" aria-label="Rubros"></nav>
+  </div>
+</header>
+
+<div class="layout">
+<main class="form-col" id="form">
+
+<!-- ================= RUBRO 1 ================= -->
+<section class="step" data-step="0">
+  <div class="step-head">
+    <span class="step-num">Rubro 1 de 5</span>
+    <h2>Datos personales</h2>
+    <p>Son los datos para que una escuela o empresa pueda contactarte. Usa un correo serio, de preferencia con tu nombre (por ejemplo: <i>ana.lopez@…</i>).</p>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div class="f"><label>Nombre(s) <span class="req">*</span></label><input data-k="p.nombre" autocomplete="given-name" placeholder="Ej. Ana Sofía"></div>
+      <div class="f"><label>Apellidos <span class="req">*</span></label><input data-k="p.apellidos" autocomplete="family-name" placeholder="Ej. López Martínez"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Teléfono <span class="req">*</span></label><input data-k="p.tel" type="tel" inputmode="tel" placeholder="10 dígitos"></div>
+      <div class="f"><label>Correo electrónico <span class="req">*</span></label><input data-k="p.correo" type="email" inputmode="email" placeholder="nombre.apellido@correo.com"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Estado <span class="req">*</span></label><select data-k="p.estado" data-opts="estados"></select></div>
+      <div class="f"><label>Municipio o ciudad <span class="req">*</span></label><input data-k="p.ciudad" placeholder="Ej. Toluca"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Edad</label><select data-k="p.edad" data-opts="edades"></select></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>¿Qué medios de contacto consideras apropiados para un contexto académico o laboral? <span class="req">*</span></h3>
+    <p class="hint">Selecciona los que pondrías en tu CV. Al elegir cada uno te diremos si es apropiado y por qué. Solo los apropiados aparecerán en tu currículum.</p>
+    <div class="chips" data-chips="p.medios" data-opts="medios" data-max="0"></div>
+    <div class="medio-fb" id="mediosFb"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="f" data-show-has="p.medios|WhatsApp"><label>Número de WhatsApp</label><input data-k="p.whats" type="tel" inputmode="tel" placeholder="Déjalo vacío si es el mismo teléfono"></div>
+      <div class="f" data-show-has="p.medios|Correo institucional de la escuela"><label>Correo institucional</label><input data-k="p.correoInst" type="email" placeholder="Ej. 2024123@cbtis123.edu.mx"></div>
+      <div class="f" data-show-has="p.medios|LinkedIn"><label>Perfil de LinkedIn</label><input data-k="p.linkedin" placeholder="linkedin.com/in/tu-nombre"></div>
+      <div class="f" data-show-has="p.medios|Portafolio o sitio web de trabajos"><label>Portafolio o sitio web</label><input data-k="p.portafolio" placeholder="Ej. behance.net/tu-nombre"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Fotografía (opcional)</h3>
+    <p class="hint">Usa una foto tipo credencial: de frente, fondo claro y buena luz. Nada de selfies ni filtros.</p>
+    <div class="photo">
+      <div class="photo-img" id="photoBox">Sin foto</div>
+      <div class="tools">
+        <label class="btn soft small" for="photoIn">Subir foto</label>
+        <input type="file" id="photoIn" accept="image/*" class="hide">
+        <button type="button" class="btn ghost small" data-act="foto-del">Quitar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Disponibilidad</h3>
+    <p class="hint">¿En qué horarios podrías trabajar, hacer prácticas o colaborar? Puedes elegir varias.</p>
+    <div class="chips" data-chips="p.dispo" data-opts="dispo" data-max="0"></div>
+  </div>
+</section>
+
+<!-- ================= RUBRO 2 ================= -->
+<section class="step" data-step="1">
+  <div class="step-head">
+    <span class="step-num">Rubro 2 de 5</span>
+    <h2>Perfil personal</h2>
+    <p>Responde estas preguntas con sinceridad. Al final, con tus respuestas armaremos un borrador de tu presentación, que tú vas a revisar y mejorar.</p>
+  </div>
+
+  <div class="card">
+    <div class="q">
+      <div class="q-t"><span class="n">1</span>¿Cómo te describirías en 3 a 5 palabras?</div>
+      <p class="hint">Elige entre 3 y 5. Si no encuentras la tuya, escríbela abajo.</p>
+      <div class="f" style="max-width:320px"><label>Escribir las palabras en</label>
+        <select data-k="perfil.genero"><option value="">Forma neutra (o/a)</option><option value="a">Femenino (creativa)</option><option value="o">Masculino (creativo)</option></select>
+      </div>
+      <div class="chips" data-chips="perfil.palabras" data-opts="palabras" data-max="5"></div>
+      <div class="custom"><input id="cu-palabras" placeholder="Otra palabra…"><button type="button" class="btn soft small" data-act="add-custom" data-path="perfil.palabras" data-input="cu-palabras" data-max="5">Agregar</button></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">2</span>¿Cuáles son tus principales fortalezas? <span class="req">*</span></div>
+      <textarea data-k="perfil.fortalezas" maxlength="900" placeholder="Ej. Aprendo rápido y soy constante: cuando algo no me sale, practico hasta lograrlo. También me gusta ayudar a mis compañeros cuando tienen dudas en Matemáticas, porque explicar me ayuda a entender mejor."></textarea>
+      <div class="counter" data-wc="perfil.fortalezas" data-min="30"></div>
+      <div class="rev" data-rev="perfil.fortalezas"></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">3</span>¿Qué actividades disfrutas realizar?</div>
+      <div class="chips" data-chips="perfil.actividades" data-opts="actividades" data-max="6"></div>
+      <div class="custom"><input id="cu-act" placeholder="Otra actividad…"><button type="button" class="btn soft small" data-act="add-custom" data-path="perfil.actividades" data-input="cu-act" data-max="6">Agregar</button></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">4</span>¿Qué te interesa aprender? <span class="req">*</span></div>
+      <textarea data-k="perfil.aprender" maxlength="900" placeholder="Ej. Me interesa aprender a manejar Excel a nivel avanzado, porque lo uso en el negocio de mi familia. También quiero mejorar mi inglés para poder comunicarme en un trabajo y entender cursos en línea."></textarea>
+      <div class="counter" data-wc="perfil.aprender" data-min="30"></div>
+      <div class="rev" data-rev="perfil.aprender"></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">5</span>¿Qué te caracteriza cuando trabajas en equipo?</div>
+      <p class="hint">Elige hasta 2 opciones.</p>
+      <div class="chips" data-chips="perfil.equipo" data-opts="equipo" data-max="2"></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">6</span>¿Qué te gustaría aportar a una organización, empresa o equipo de trabajo? <span class="req">*</span></div>
+      <textarea data-k="perfil.aportar" maxlength="900" placeholder="Ej. Me gustaría aportar mi compromiso y mis ganas de aprender. Tengo facilidad para usar herramientas digitales, así que puedo ayudar a organizar información, hacer presentaciones y apoyar al equipo en lo que se necesite."></textarea>
+      <div class="counter" data-wc="perfil.aportar" data-min="30"></div>
+      <div class="rev" data-rev="perfil.aportar"></div>
+    </div>
+
+    <div class="q">
+      <div class="q-t"><span class="n">7</span>¿Qué tipo de actividad, empleo o área profesional te gustaría explorar? <span class="req">*</span></div>
+      <div class="row" style="margin-top:8px">
+        <div class="f"><select data-k="perfil.area" data-opts="areas"></select></div>
+        <div class="f" data-show-if="perfil.area=Otra"><input data-k="perfil.areaOtra" placeholder="Escribe el área"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tu presentación <span class="req">*</span></h3>
+    <p class="hint">Es el párrafo que aparece al inicio de tu CV. Presiona el botón para armar un borrador con tus respuestas y después <b>edítalo con tus propias palabras</b>: revisa ortografía, que suene natural y que diga la verdad.</p>
+    <button type="button" class="btn soft small" data-act="gen" style="margin-bottom:10px">Armar borrador con mis respuestas</button>
+    <textarea data-k="perfil.resumen" maxlength="650" style="min-height:150px" placeholder="Soy una persona…"></textarea>
+    <div class="counter" data-count="perfil.resumen" data-min="150" data-max="650"></div>
+    <div class="rev" data-rev="perfil.resumen"></div>
+  </div>
+</section>
+
+<!-- ================= RUBRO 3 ================= -->
+<section class="step" data-step="2">
+  <div class="step-head">
+    <span class="step-num">Rubro 3 de 5</span>
+    <h2>Formación y experiencia</h2>
+    <p>Tus estudios, cursos y cualquier experiencia en la que hayas aprendido algo: un empleo, el negocio familiar, voluntariado, proyectos escolares o deportes.</p>
+  </div>
+
+  <div class="card">
+    <h3>Bachillerato</h3>
+    <div class="row">
+      <div class="f"><label>Nombre de la escuela o plantel <span class="req">*</span></label><input data-k="edu.escuela" placeholder="Ej. CBTis No. 123"></div>
+      <div class="f"><label>Tipo de bachillerato</label><select data-k="edu.tipo" data-opts="tipoBach"></select></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Especialidad, carrera técnica o capacitación</label><input data-k="edu.especialidad" placeholder="Ej. Programación, Contabilidad…"></div>
+      <div class="f"><label>Situación <span class="req">*</span></label><select data-k="edu.estatus" data-opts="estatus"></select></div>
+    </div>
+    <div class="row3">
+      <div class="f" data-show-if="edu.estatus=Cursando"><label>Semestre actual <span class="req">*</span></label><select data-k="edu.semestre" data-opts="semestres"></select></div>
+      <div class="f"><label>Año de inicio</label><select data-k="edu.inicio" data-opts="anios"></select></div>
+      <div class="f"><label>Año de término</label><select data-k="edu.fin" data-opts="anios"></select></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>Promedio (opcional)</label><input data-k="edu.promedio" type="number" step="0.1" min="6" max="10" inputmode="decimal" placeholder="Ej. 9.2"></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Secundaria (opcional)</h3>
+    <div class="row">
+      <div class="f"><label>Escuela</label><input data-k="edu.secundaria" placeholder="Ej. Secundaria Técnica No. 45"></div>
+      <div class="f"><label>Año en que terminaste</label><select data-k="edu.secFin" data-opts="anios"></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Cursos, talleres y certificaciones (opcional)</h3>
+    <p class="hint">Cuentan los cursos en línea, talleres de tu escuela, diplomados o certificaciones.</p>
+    <div id="rep-cursos"></div>
+    <button type="button" class="btn ghost small" data-act="add" data-path="cursos">+ Agregar curso</button>
+  </div>
+
+  <div class="card">
+    <h3>Experiencia</h3>
+    <p class="hint">No solo cuentan los empleos: también ayudar en un negocio familiar, servicio social, voluntariado, un proyecto escolar importante o representar a tu escuela.</p>
+    <label class="check"><input type="checkbox" data-k="sinExp"><span><b>Aún no tengo ninguna experiencia de este tipo</b><br><small style="color:var(--muted)">No pasa nada: tu CV se enfocará en tu formación, habilidades y logros.</small></span></label>
+    <div id="exp-wrap">
+      <div id="rep-exp"></div>
+      <button type="button" class="btn ghost small" data-act="add" data-path="exp">+ Agregar experiencia</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RUBRO 4 ================= -->
+<section class="step" data-step="3">
+  <div class="step-head">
+    <span class="step-num">Rubro 4 de 5</span>
+    <h2>Habilidades y competencias</h2>
+    <p>Elige <b>solo habilidades que realmente tengas</b> y que puedas demostrar. Para cada una escribe un ejemplo concreto: ¿dónde o cuándo la usaste?</p>
+  </div>
+
+  <div class="card">
+    <h3>Competencias personales</h3>
+    <p class="hint">Elige de 3 a 6 y escribe un ejemplo para cada una.</p>
+    <p class="status-line" id="compStatus"></p>
+    <div class="comp-grid" id="compGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>Habilidades digitales</h3>
+    <p class="hint">Marca tu nivel real en cada herramienta (mínimo 2). Si no la usas, déjala en “No la uso”.</p>
+    <div id="digList"></div>
+  </div>
+
+  <div class="card">
+    <h3>Idiomas</h3>
+    <p class="hint">El español se incluye automáticamente como lengua materna. Agrega otros idiomas o lenguas que conozcas.</p>
+    <div id="rep-idiomas"></div>
+    <button type="button" class="btn ghost small" data-act="add" data-path="idiomas">+ Agregar idioma</button>
+  </div>
+</section>
+
+<!-- ================= RUBRO 5 ================= -->
+<section class="step" data-step="4">
+  <div class="step-head">
+    <span class="step-num">Rubro 5 de 5</span>
+    <h2>Logros personales</h2>
+    <p>Responde <b>al menos 2</b> preguntas, cada una con <b>30 palabras o más</b>. Cuenta qué pasó, qué hiciste tú y cuál fue el resultado. Después dale un título breve: así aparecerá en tu CV.</p>
+  </div>
+  <div id="logrosList"></div>
+</section>
+
+<!-- ================= DISEÑO Y DESCARGA ================= -->
+<section class="step" data-step="5">
+  <div class="step-head">
+    <span class="step-num">Último paso</span>
+    <h2>Diseño y descarga</h2>
+    <p>Elige cómo se verá tu CV, revisa la vista previa y descárgalo en PDF.</p>
+  </div>
+  <div class="card">
+    <h3>Diseño</h3>
+    <div class="tpls" id="tpls"></div>
+  </div>
+  <div class="card">
+    <h3>Color</h3>
+    <div class="swatches" id="swatches"></div>
+  </div>
+  <div class="card">
+    <h3>Revisión final</h3>
+    <div id="pending"></div>
+    <div class="dl">
+      <button type="button" class="btn big" data-act="pdf" id="btnPdf">Descargar mi CV en PDF</button>
+      <button type="button" class="btn ghost" data-act="print">Imprimir / guardar como PDF</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Si el botón principal no funciona en tu dispositivo, usa “Imprimir” y elige <b>Guardar como PDF</b> como impresora.</p>
+  </div>
+  <div class="card">
+    <h3>Respaldo</h3>
+    <p class="hint">Tu avance se guarda en este navegador. Si vas a cambiar de computadora o celular, descarga un respaldo y cárgalo en el otro dispositivo.</p>
+    <div class="tools">
+      <button type="button" class="btn ghost small" data-act="export">Descargar respaldo</button>
+      <label class="btn ghost small" for="importIn">Cargar respaldo</label>
+      <input type="file" id="importIn" accept=".json,application/json" class="hide">
+      <button type="button" class="btn danger small" data-act="reset">Borrar todo y empezar de nuevo</button>
+    </div>
+  </div>
+</section>
+
+<div class="warnbox hide" id="stepWarn"></div>
+<div class="nav">
+  <button type="button" class="btn ghost" data-act="prev" id="btnPrev">← Anterior</button>
+  <button type="button" class="btn" data-act="next" id="btnNext">Siguiente →</button>
+</div>
+</main>
+
+<aside class="preview" id="preview" aria-label="Vista previa">
+  <div class="prev-head"><span>Vista previa de tu CV</span><button type="button" class="btn ghost small prev-close" data-act="prev-close">Cerrar</button></div>
+  <div class="prev-wrap" id="prevWrap"><div class="scaler" id="scaler"><div class="cv tpl-moderno" id="cv"></div></div></div>
+</aside>
+</div>
+
+<div class="mobile-bar">
+  <button type="button" class="btn ghost" data-act="prev-open">Ver vista previa</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =================== Opciones =================== */
+const Y = new Date().getFullYear();
+const range = (a,b) => Array.from({length:b-a+1},(_,i)=>String(a+i));
+const OPC = {
+  estados:['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas'],
+  edades:[...range(15,20),'21 o más'],
+  dispo:['Tiempo completo','Medio tiempo','Fines de semana','Vacaciones','Por proyecto','Prácticas o servicio social'],
+  medios:['Correo electrónico personal','Teléfono celular','WhatsApp','Correo institucional de la escuela','LinkedIn','Portafolio o sitio web de trabajos','Facebook personal','Instagram personal','TikTok','Dirección completa de mi casa'],
+  mediosFb:{
+    'Correo electrónico personal':[1,'Indispensable. Usa uno con tu nombre y apellido, sin apodos ni números raros (ej. ana.lopez@…, no la_princesa2009@…).'],
+    'Teléfono celular':[1,'Indispensable. Contesta siempre de forma formal: puede llamarte una escuela o empresa.'],
+    'WhatsApp':[1,'Apropiado y muy usado en México. Cuida tu foto de perfil, tu nombre y tu estado.'],
+    'Correo institucional de la escuela':[1,'Muy apropiado en contextos académicos: demuestra que perteneces a tu institución.'],
+    'LinkedIn':[1,'Es una red profesional. Apropiada si tu perfil está completo y actualizado.'],
+    'Portafolio o sitio web de trabajos':[1,'Apropiado si muestra trabajos tuyos (diseño, programación, fotografía, proyectos).'],
+    'Facebook personal':[0,'No apropiado: las redes personales muestran tu vida privada y no aportan a tu perfil profesional. No se incluirá en tu CV.'],
+    'Instagram personal':[0,'No apropiado: es una red personal. Solo se usaría una cuenta profesional que funcione como portafolio. No se incluirá en tu CV.'],
+    'TikTok':[0,'No apropiado para un CV académico o laboral. No se incluirá en tu CV.'],
+    'Dirección completa de mi casa':[0,'No es necesaria y por seguridad no conviene compartirla: basta con tu municipio y estado. No se incluirá en tu CV.']
+  },
+  palabras:['Responsable','Puntual','Creativo/a','Empático/a','Organizado/a','Curioso/a','Perseverante','Amable','Proactivo/a','Respetuoso/a','Honesto/a','Paciente','Comunicativo/a','Analítico/a','Adaptable','Solidario/a'],
+  actividades:['Leer','Practicar deporte','Música','Dibujo y arte','Tecnología','Cocinar','Ayudar a otras personas','Videojuegos','Actividades al aire libre','Escribir','Fotografía y video','Bailar','Ciencia y experimentos','Cuidar animales'],
+  equipo:['Organizo y reparto las tareas','Propongo ideas creativas','Escucho y ayudo a llegar a acuerdos','Cuido que se cumplan los tiempos','Investigo y aporto información','Motivo y animo al equipo','Reviso que el trabajo quede bien hecho'],
+  areas:['Administración y negocios','Contabilidad y finanzas','Ventas y atención al cliente','Salud y enfermería','Tecnología e informática','Ingeniería e industria','Educación','Arte, diseño y multimedia','Comunicación y medios','Ciencias sociales y derecho','Gastronomía y turismo','Ciencias naturales y medio ambiente','Deporte y actividad física','Oficios técnicos (electricidad, mecánica, etc.)','Otra'],
+  tipoBach:['General','Tecnológico (CBTis, CETIS, CBTA…)','Técnico profesional (CONALEP)','Colegio de Bachilleres','Preparatoria universitaria','Abierto o en línea','Otro'],
+  estatus:['Cursando','Concluido'],
+  semestres:['1.er semestre','2.º semestre','3.er semestre','4.º semestre','5.º semestre','6.º semestre'],
+  anios:range(Y-10,Y+4).reverse(),
+  tipoExp:['Empleo','Negocio familiar','Prácticas profesionales','Servicio social o comunitario','Voluntariado','Proyecto escolar','Deporte, arte o representación escolar','Trabajo por cuenta propia'],
+  comp:[
+    {n:'Trabajo en equipo',d:'Colaboro y cumplo mi parte',ej:'Ej. En el proyecto de Química coordiné a 5 compañeros y entregamos a tiempo.'},
+    {n:'Comunicación oral',d:'Expreso ideas con claridad',ej:'Ej. Presenté la exposición final de Historia frente a mi grupo.'},
+    {n:'Comunicación escrita',d:'Redacto con orden y buena ortografía',ej:'Ej. Escribí artículos para el periódico mural de la escuela.'},
+    {n:'Responsabilidad',d:'Cumplo con lo que me comprometo',ej:'Ej. Durante un año cuidé a mi hermano por las tardes sin descuidar la escuela.'},
+    {n:'Organización del tiempo',d:'Planeo y cumplo fechas',ej:'Ej. Organizo mis tareas en una agenda y no he entregado trabajos tarde este semestre.'},
+    {n:'Resolución de problemas',d:'Busco soluciones prácticas',ej:'Ej. Cuando falló la impresora del negocio familiar, investigué y la configuré.'},
+    {n:'Liderazgo',d:'Guío y motivo a otros',ej:'Ej. Fui jefe/a de grupo y organicé la colecta para el festival.'},
+    {n:'Creatividad',d:'Propongo ideas nuevas',ej:'Ej. Diseñé el logotipo y los carteles de la feria de ciencias.'},
+    {n:'Pensamiento crítico',d:'Analizo antes de decidir',ej:'Ej. En debates de clase reviso fuentes y argumento con datos.'},
+    {n:'Adaptación al cambio',d:'Me ajusto a situaciones nuevas',ej:'Ej. Me cambié de escuela a mitad de año y me integré rápido al grupo.'},
+    {n:'Empatía',d:'Entiendo y apoyo a los demás',ej:'Ej. Asesoro a compañeros que se atrasan en Matemáticas.'},
+    {n:'Atención al cliente',d:'Trato amable y servicial',ej:'Ej. Atiendo a los clientes en la tienda de mi familia los fines de semana.'},
+    {n:'Iniciativa',d:'Actúo sin esperar a que me lo pidan',ej:'Ej. Propuse y organicé una campaña de reciclaje en mi salón.'},
+    {n:'Manejo de la presión',d:'Mantengo la calma en momentos difíciles',ej:'Ej. Terminé mi proyecto final a pesar de que se borró mi archivo dos días antes.'}
+  ],
+  dig:['Procesador de textos (Word / Docs)','Hojas de cálculo (Excel / Sheets)','Presentaciones (PowerPoint / Canva)','Correo electrónico y nube (Drive, OneDrive)','Redes sociales y comunicación digital','Edición de foto o video','Programación o páginas web','Búsqueda y evaluación de información'],
+  niveles:['Básico','Intermedio','Avanzado'],
+  idiomas:['Inglés','Francés','Alemán','Italiano','Portugués','Japonés','Coreano','Chino mandarín','Náhuatl','Maya','Otra lengua indígena','Lengua de Señas Mexicana','Otro'],
+  nivIdioma:['Básico (A1–A2)','Intermedio (B1–B2)','Avanzado (C1–C2)','Nativo o bilingüe'],
+  tipoLogro:['Académico','Deportivo','Artístico o cultural','Personal','Comunitario o social','Laboral'],
+  logrosQ:[
+    {q:'¿Qué logro personal te hace sentir orgulloso/a?',ph:'Ej. Gané el segundo lugar en el concurso estatal de matemáticas. Me preparé durante tres meses resolviendo ejercicios después de clases y con ayuda de mi maestra. Aprendí que la constancia da resultados.',t:'Ej. 2.º lugar, concurso estatal de matemáticas'},
+    {q:'¿Qué dificultad has logrado superar?',ph:'Ej. En primer semestre reprobé Física. En lugar de rendirme, pedí asesorías, hice un horario de estudio y practiqué cada semana. En el siguiente parcial la aprobé con 9 y ahora es una de mis materias favoritas.',t:'Ej. Recuperación académica en Física'},
+    {q:'¿Qué actividad has realizado que requirió esfuerzo, constancia o disciplina?',ph:'Ej. Desde hace tres años entreno fútbol cuatro días a la semana. Organizo mi tiempo para cumplir con las tareas y los entrenamientos, y este año me eligieron como titular del equipo de la escuela.',t:'Ej. 3 años en la selección de fútbol escolar'},
+    {q:'¿Qué meta has alcanzado por iniciativa propia?',ph:'Ej. Me propuse aprender diseño gráfico por mi cuenta. Vi tutoriales en línea y practiqué con Canva durante las vacaciones. Ahora diseño los carteles y publicaciones del negocio de mi mamá.',t:'Ej. Aprendizaje autodidacta de diseño en Canva'},
+    {q:'¿En qué situación has demostrado que eres responsable o comprometido/a?',ph:'Ej. Durante un año fui tesorero/a de mi grupo. Me encargué de recolectar las cuotas, anotar cada gasto y presentar cuentas claras cada mes. Al final logramos pagar la graduación sin problemas.',t:'Ej. Tesorero/a del grupo durante un año'}
+  ],
+  colores:['#2b59c3','#0f766e','#6d28d9','#be123c','#c2410c','#334155'],
+  tpls:[{id:'moderno',n:'Moderno',d:'Barra lateral de color'},{id:'creativo',n:'Creativo',d:'Encabezado de color'},{id:'clasico',n:'Clásico',d:'Sobrio, una columna'}]
+};
+const STEPS = ['Datos personales','Perfil personal','Formación y experiencia','Habilidades y competencias','Logros personales','Diseño y descarga'];
+const SHORT = ['Datos','Perfil','Formación','Habilidades','Logros','Descargar'];
+const KEY = 'cvBachillerato_v1';
+
+/* =================== Estado =================== */
+function def(){
+  return {
+    step:0,
+    p:{nombre:'',apellidos:'',tel:'',correo:'',estado:'',ciudad:'',edad:'',foto:'',dispo:[],medios:[],whats:'',correoInst:'',linkedin:'',portafolio:''},
+    perfil:{genero:'',palabras:[],fortalezas:'',actividades:[],aprender:'',equipo:[],aportar:'',area:'',areaOtra:'',resumen:''},
+    edu:{escuela:'',tipo:'',especialidad:'',estatus:'',semestre:'',inicio:'',fin:'',promedio:'',secundaria:'',secFin:''},
+    cursos:[], sinExp:false, exp:[],
+    comp:[], dig:{}, idiomas:[],
+    logros:OPC.logrosQ.map(()=>({r:'',titulo:'',tipo:'',incluir:true})),
+    dis:{tpl:'moderno',color:OPC.colores[0]}
+  };
+}
+const isObj = v => v && typeof v==='object' && !Array.isArray(v);
+function merge(base, src){
+  if(!isObj(src)) return base;
+  for(const k of Object.keys(src)){
+    if(isObj(base[k]) && isObj(src[k])) merge(base[k], src[k]);
+    else if(src[k]!==undefined && src[k]!==null) base[k]=src[k];
+  }
+  return base;
+}
+function normalize(s){
+  while(s.logros.length<OPC.logrosQ.length) s.logros.push({r:'',titulo:'',tipo:'',incluir:true});
+  s.logros.length = OPC.logrosQ.length;
+  if(s.step<0||s.step>5) s.step=0;
+  return s;
+}
+let state = def();
+try{ const raw = localStorage.getItem(KEY); if(raw) state = normalize(merge(def(), JSON.parse(raw))); }catch(e){}
+
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); flashSaved(); }
+    catch(e){ toast('No se pudo guardar el avance en este navegador. Descarga un respaldo.'); }
+  },300);
+}
+function flashSaved(){
+  const el=$('#saved'); el.classList.add('on'); el.querySelector('span').textContent='Guardado';
+  clearTimeout(flashSaved.t);
+  flashSaved.t=setTimeout(()=>{el.classList.remove('on');el.querySelector('span').textContent='Tu avance se guarda en este navegador';},1500);
+}
+
+/* =================== Utilidades =================== */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.from((r||document).querySelectorAll(s))}
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getP(path){ return path.split('.').reduce((o,k)=>o==null?undefined:o[k], state); }
+function setP(path,val){
+  const ks=path.split('.'); let o=state;
+  for(let i=0;i<ks.length-1;i++){ o=o[ks[i]]; if(o==null) return; }
+  o[ks[ks.length-1]]=val;
+}
+const t = s => String(s||'').trim();
+function g(w){ // aplica género elegido a palabras con "o/a"
+  const gen = state.perfil.genero;
+  if(!gen) return w;
+  return w.replace(/o\/a\b/g, gen==='a'?'a':'o');
+}
+function lower1(s){ s=t(s); return s ? s.charAt(0).toLowerCase()+s.slice(1) : s; }
+function noDot(s){ return t(s).replace(/[.\s]+$/,''); }
+function list(a){ return a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' y '+a[a.length-1]; }
+function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function optsHTML(list,ph){ return `<option value="">${ph||'Selecciona…'}</option>`+list.map(o=>`<option>${esc(o)}</option>`).join(''); }
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2800); }
+function areaTxt(){ const a=state.perfil.area; return a==='Otra' ? t(state.perfil.areaOtra) : a; }
+
+/* =================== Conteo de palabras y revisión de coherencia =================== */
+const MIN_PAL = 30;
+const LETRA = 'a-záéíóúüñ';
+function palabras(s){ return (String(s||'').toLowerCase().match(new RegExp('['+LETRA+']+(?:[\'-]['+LETRA+']+)*','gi'))||[]); }
+function wc(s){ return palabras(s).length; }
+const STOP = new Set(('de la que el en y a los se del las un por con no una su para es al lo como más mas mi me fue he mis le ya o u porque cuando muy sin sobre también tambien hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos e esto antes algunos qué que unos yo otro otras otra él tanto esa estos mucho cual poco ella estar estas algunas algo nosotros pero sus ha era entre está esta tiene hice soy estoy tengo siempre ser hacer cada así asi mucho muchos bien porque logré logre pude')
+  .split(' '));
+const INFORMAL = /\b(q|xq|pq|porq|tmb|tb|xfa|ntp|bn|k|ke|aki|wey|güey|guey|neta|chido|chida|alv|nmms|pinche|chingon|chingón|verga|cabron|cabrón|bro|lol|omg|xd)\b/i;
+const ACENTOS = Object.fromEntries(('gustaria:gustaría ademas:además tambien:también demas:demás informacion:información facil:fácil dificil:difícil despues:después aqui:aquí asi:así segun:según algun:algún ningun:ningún comunicacion:comunicación educacion:educación organizacion:organización tecnologia:tecnología musica:música matematicas:matemáticas fisica:física quimica:química biologia:biología ingles:inglés dia:día dias:días tenia:tenía podria:podría sentia:sentía aprendi:aprendí empece:empecé decidi:decidí rapido:rápido facilmente:fácilmente numero:número telefono:teléfono electronico:electrónico academico:académico pagina:página paginas:páginas basicas:básicas basico:básico proposito:propósito razon:razón situacion:situación solucion:solución atencion:atención'
+  ).split(' ').map(x=>x.split(':')));
+const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zñ0-9]+/g,' ').trim();
+
+/* Revisa un texto y regresa {errs, tips}. errs = problemas que hay que corregir; tips = sugerencias de estilo. */
+function revisar(texto, placeholder){
+  const s=t(texto), r={errs:[],tips:[]};
+  if(!s) return r;
+  const w=palabras(s);
+  if(w.length<4) return r;
+
+  if(/([a-zñ])\1{3,}/i.test(s) || /([!?.¡¿])\1{2,}/.test(s)) r.errs.push('Hay letras o signos repetidos muchas veces (por ejemplo “siiii” o “!!!”).');
+  if(/\b(ja|je|ji|jo|ha){2,}\b/i.test(s)) r.errs.push('Evita risas o expresiones de chat como “jajaja”.');
+  if(/(asdf|qwer|sdfg|zxcv|hjkl|ñlkj|wert|dfgh)/i.test(s)) r.errs.push('Parece que hay texto escrito al azar en el teclado.');
+  const sinVocal=[...new Set(w.filter(x=>x.length>3 && !/[aeiouáéíóúü]/.test(x)))];
+  if(sinVocal.length) r.errs.push(`Estas palabras no parecen válidas: “${sinVocal.slice(0,3).join('”, “')}”.`);
+  const largas=[...new Set(w.filter(x=>x.length>20))];
+  if(largas.length) r.errs.push(`Revisa las palabras pegadas o demasiado largas: “${largas.slice(0,2).join('”, “')}”.`);
+  if(INFORMAL.test(s)) r.errs.push('Evita abreviaturas de chat o lenguaje informal (q, xq, tmb, neta, chido…). Escribe con lenguaje formal.');
+  if(EMOJI.test(s)) r.errs.push('Quita los emojis: no se usan en un CV.');
+  const letras=s.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'');
+  if(letras.length>15 && letras===letras.toUpperCase()) r.errs.push('No escribas todo en MAYÚSCULAS.');
+
+  if(w.length>=12){
+    const prop=w.filter(x=>STOP.has(x)).length/w.length;
+    if(prop<0.12) r.errs.push('No parece estar redactado en oraciones completas. Escribe frases con sentido, como si se lo contaras a alguien (usa palabras como “de”, “que”, “en”, “para”).');
+  }
+  if(w.length>=10 && new Set(w).size/w.length<0.42) r.errs.push('Se repiten demasiadas palabras; parece texto copiado varias veces para llenar el mínimo.');
+  else {
+    // frases repetidas (4 palabras seguidas que aparecen dos veces)
+    const vistos=new Set(); let rep=false;
+    for(let i=0;i+4<=w.length;i++){ const k=w.slice(i,i+4).join(' '); if(vistos.has(k)){rep=true;break;} vistos.add(k); }
+    if(rep) r.errs.push('Hay una frase que se repite. Cada oración debe aportar una idea nueva.');
+  }
+  if(placeholder){
+    const a=norm(s), b=norm(placeholder.replace(/^Ej\.\s*/,''));
+    if(b.length>=40 && a.length>20 && (a===b || b.includes(a) || a.includes(b.slice(0,60)))) r.errs.push('Tu respuesta es igual al ejemplo. Escribe tu propia experiencia.');
+  }
+
+  // Sugerencias (no bloquean)
+  const freq={};
+  w.forEach(x=>{ if(x.length>4 && !STOP.has(x)) freq[x]=(freq[x]||0)+1; });
+  const muchas=Object.keys(freq).filter(k=>freq[k]>=(w.length<45?3:4));
+  if(muchas.length) r.tips.push(`Repites mucho “${muchas.slice(0,2).join('”, “')}”. Prueba con sinónimos.`);
+  if(/^[a-záéíóúñ]/.test(s)) r.tips.push('Empieza con mayúscula.');
+  if(!/[.!?…)"”]$/.test(s)) r.tips.push('Termina con punto final.');
+  if(/[.!?]\s+[a-záéíóúñ]/.test(s)) r.tips.push('Después de un punto va mayúscula.');
+  if(w.length>=25 && !/[.,;:]/.test(s.slice(0,-1))) r.tips.push('Es un texto largo sin pausas: separa tus ideas con comas y puntos.');
+  if(/\s{2,}|\s[,.;:]/.test(s)) r.tips.push('Revisa los espacios: hay espacios dobles o antes de una coma/punto.');
+  const acentos=[...new Set(w.filter(x=>ACENTOS[x]))];
+  if(acentos.length) r.tips.push(`Revisa los acentos: ${acentos.slice(0,4).map(x=>`“${x}” → “${ACENTOS[x]}”`).join(', ')}.`);
+  return r;
+}
+
+/* Todas las respuestas abiertas que se revisan */
+function camposAbiertos(){
+  const L=[
+    {k:'perfil.fortalezas',step:1,n:'Pregunta 2 (fortalezas)',min:MIN_PAL},
+    {k:'perfil.aprender',step:1,n:'Pregunta 4 (qué te interesa aprender)',min:MIN_PAL},
+    {k:'perfil.aportar',step:1,n:'Pregunta 6 (qué te gustaría aportar)',min:MIN_PAL},
+    {k:'perfil.resumen',step:1,n:'Tu presentación',min:0}
+  ];
+  state.exp.forEach((x,i)=>L.push({k:`exp.${i}.desc`,step:2,n:`Experiencia ${i+1}`,min:0}));
+  state.comp.forEach((c,i)=>L.push({k:`comp.${i}.ej`,step:3,n:`Ejemplo de “${c.n}”`,min:0}));
+  state.logros.forEach((l,i)=>L.push({k:`logros.${i}.r`,step:4,n:`Logro ${i+1}`,min:MIN_PAL}));
+  return L;
+}
+function phDe(k){
+  if(k.startsWith('logros.')) return OPC.logrosQ[+k.split('.')[1]].ph;
+  if(k.startsWith('comp.')){ const c=OPC.comp.find(x=>x.n===(state.comp[+k.split('.')[1]]||{}).n); return c?c.ej:''; }
+  const el=document.querySelector(`[data-k="${k}"]`); return el?el.placeholder:'';
+}
+/* Revisión de todos los campos (incluye respuestas duplicadas entre preguntas) */
+function revisarTodo(){
+  const out={}, campos=camposAbiertos();
+  campos.forEach(c=>{ out[c.k]=revisar(getP(c.k), phDe(c.k)); });
+  const vistos={};
+  campos.forEach(c=>{
+    if(c.k==='perfil.resumen') return;
+    const n=norm(getP(c.k)); if(n.length<25) return;
+    if(vistos[n]) out[c.k].errs.push(`Es la misma respuesta que en ${vistos[n]}. Cada pregunta necesita una respuesta distinta.`);
+    else vistos[n]=c.n;
+  });
+  return out;
+}
+
+/* =================== Llenado del formulario =================== */
+function fill(root){
+  $$('[data-k]',root).forEach(el=>{
+    const v=getP(el.dataset.k);
+    if(el.type==='checkbox') el.checked=!!v;
+    else if(document.activeElement!==el) el.value = v==null ? '' : v;
+  });
+}
+function initSelects(root){
+  $$('select[data-opts]',root).forEach(s=>{ s.innerHTML = optsHTML(OPC[s.dataset.opts]); });
+}
+
+function renderChips(){
+  $$('[data-chips]').forEach(box=>{
+    const path=box.dataset.chips, opts=OPC[box.dataset.opts], max=+box.dataset.max||0;
+    const sel=getP(path)||[];
+    const all=[...opts, ...sel.filter(x=>!opts.includes(x))];
+    box.innerHTML = all.map(o=>{
+      const on=sel.includes(o);
+      return `<button type="button" class="chip${on?' on':''}" aria-pressed="${on}" data-act="chip" data-path="${path}" data-max="${max}" data-val="${esc(o)}">${esc(g(o))}</button>`;
+    }).join('');
+  });
+}
+
+function renderCursos(){
+  const box=$('#rep-cursos');
+  box.innerHTML = state.cursos.map((c,i)=>`
+    <div class="rep-item">
+      <div class="rep-top"><b>Curso ${i+1}</b><button type="button" class="btn-x" data-act="del" data-path="cursos" data-i="${i}">Quitar</button></div>
+      <div class="row3">
+        <div class="f"><label>Nombre del curso o taller</label><input data-k="cursos.${i}.nombre" placeholder="Ej. Primeros auxilios"></div>
+        <div class="f"><label>Institución</label><input data-k="cursos.${i}.inst" placeholder="Ej. Cruz Roja"></div>
+        <div class="f"><label>Año</label><select data-k="cursos.${i}.anio">${optsHTML(OPC.anios,'—')}</select></div>
+      </div>
+    </div>`).join('');
+  fill(box);
+}
+
+function renderExp(){
+  $('#exp-wrap').classList.toggle('hide', !!state.sinExp);
+  const box=$('#rep-exp');
+  const tip = state.exp.length ? '' : `<div class="tipbox"><b>¿No sabes qué poner?</b> Piensa en:
+      <ul><li>Si ayudas en un negocio de tu familia (tienda, taller, puesto).</li><li>Un proyecto escolar del que estés orgulloso/a.</li><li>Equipos deportivos, banda de guerra, escolta, grupos de danza o teatro.</li><li>Apoyo en tu comunidad, iglesia, campañas o colectas.</li></ul></div>`;
+  box.innerHTML = tip + state.exp.map((x,i)=>`
+    <div class="rep-item">
+      <div class="rep-top"><b>Experiencia ${i+1}</b><button type="button" class="btn-x" data-act="del" data-path="exp" data-i="${i}">Quitar</button></div>
+      <div class="row">
+        <div class="f"><label>Tipo de experiencia</label><select data-k="exp.${i}.tipo">${optsHTML(OPC.tipoExp)}</select></div>
+        <div class="f"><label>¿Qué hacías? (puesto o rol)</label><input data-k="exp.${i}.rol" placeholder="Ej. Auxiliar de ventas"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>¿Dónde? (lugar, empresa o proyecto)</label><input data-k="exp.${i}.lugar" placeholder="Ej. Papelería familiar “El Lápiz”"></div>
+        <div class="f"><label>¿Cuándo?</label><input data-k="exp.${i}.periodo" placeholder="Ej. Jun–Ago 2025 o 2024 a la fecha"></div>
+      </div>
+      <div class="f"><label>Actividades y aprendizajes</label><textarea data-k="exp.${i}.desc" maxlength="300" placeholder="Ej. Atendía clientes, cobraba en caja y llevaba el control del inventario en Excel."></textarea>
+        <div class="counter" data-wc="exp.${i}.desc" data-min="0"></div><div class="rev" data-rev="exp.${i}.desc"></div></div>
+    </div>`).join('');
+  fill(box);
+}
+
+function renderIdiomas(){
+  const box=$('#rep-idiomas');
+  box.innerHTML = state.idiomas.map((x,i)=>`
+    <div class="rep-item">
+      <div class="rep-top"><b>Idioma ${i+1}</b><button type="button" class="btn-x" data-act="del" data-path="idiomas" data-i="${i}">Quitar</button></div>
+      <div class="row">
+        <div class="f"><label>Idioma o lengua</label><select data-k="idiomas.${i}.idioma">${optsHTML(OPC.idiomas)}</select></div>
+        <div class="f"><label>Nivel</label><select data-k="idiomas.${i}.nivel">${optsHTML(OPC.nivIdioma)}</select></div>
+      </div>
+    </div>`).join('');
+  fill(box);
+}
+
+function renderComp(){
+  const box=$('#compGrid');
+  box.innerHTML = OPC.comp.map(c=>{
+    const i = state.comp.findIndex(x=>x.n===c.n);
+    const on = i>-1;
+    return `<div class="comp${on?' on':''}">
+      <button type="button" class="comp-h" data-act="comp" data-n="${esc(c.n)}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span><b>${esc(c.n)}</b><small>${esc(c.d)}</small></span></button>
+      ${on?`<div class="comp-b"><label class="lbl">¿Dónde o cuándo lo demostraste?</label><textarea data-k="comp.${i}.ej" maxlength="300" placeholder="${esc(c.ej)}"></textarea><div class="rev" data-rev="comp.${i}.ej"></div></div>`:''}
+    </div>`;
+  }).join('');
+  fill(box);
+  updateCompStatus();
+}
+function updateCompStatus(){
+  const n=state.comp.length, conEj=state.comp.filter(c=>t(c.ej).length>=20).length;
+  const el=$('#compStatus');
+  el.textContent = `Elegidas: ${n} de 6 · Con ejemplo completo: ${conEj}`;
+  el.classList.toggle('good', n>=3 && conEj===n);
+}
+
+function renderDig(){
+  const box=$('#digList');
+  box.innerHTML = OPC.dig.map(d=>{
+    const cur = state.dig[d]||'';
+    return `<div class="dig"><span>${esc(d)}</span><div class="seg" role="group">
+      ${['',...OPC.niveles].map(l=>`<button type="button" class="${cur===l?'on':''}" data-act="dig" data-n="${esc(d)}" data-l="${l}">${l||'No la uso'}</button>`).join('')}
+    </div></div>`;
+  }).join('');
+}
+
+function renderLogros(){
+  const box=$('#logrosList');
+  box.innerHTML = OPC.logrosQ.map((q,i)=>`
+    <div class="logro" data-logro="${i}">
+      <div class="q-t"><span class="n">${i+1}</span>${esc(q.q)}</div>
+      <textarea data-k="logros.${i}.r" maxlength="900" placeholder="${esc(q.ph)}"></textarea>
+      <div class="counter" data-wc="logros.${i}.r" data-min="${MIN_PAL}"></div>
+      <div class="rev" data-rev="logros.${i}.r"></div>
+      <div class="row">
+        <div class="f"><label>Título breve para tu CV</label><input data-k="logros.${i}.titulo" maxlength="70" placeholder="${esc(q.t)}"></div>
+        <div class="f"><label>Tipo de logro</label><select data-k="logros.${i}.tipo">${optsHTML(OPC.tipoLogro)}</select></div>
+      </div>
+      <label class="check" style="margin-bottom:0;padding:8px 12px"><input type="checkbox" data-k="logros.${i}.incluir"><span>Incluir este logro en mi CV</span></label>
+    </div>`).join('');
+  fill(box);
+  markLogros();
+}
+function logroOk(l,i,rev){ return wc(l.r)>=MIN_PAL && !!t(l.titulo) && !(rev||revisarTodo())[`logros.${i}.r`].errs.length; }
+function markLogros(rev){
+  $$('[data-logro]').forEach(el=>{
+    const i=+el.dataset.logro;
+    el.classList.toggle('filled', logroOk(state.logros[i],i,rev));
+  });
+}
+function renderMediosFb(){
+  $('#mediosFb').innerHTML = state.p.medios.map(m=>{
+    const fb=OPC.mediosFb[m]; if(!fb) return '';
+    return `<div class="${fb[0]?'si':'no'}"><b>${fb[0]?'✓ Apropiado':'✗ No apropiado'} · ${esc(m)}:</b> ${esc(fb[1])}</div>`;
+  }).join('');
+}
+function updateReviews(rev){
+  $$('[data-rev]').forEach(el=>{
+    const k=el.dataset.rev, r=rev[k]||{errs:[],tips:[]}, n=wc(getP(k));
+    const campo=camposAbiertos().find(c=>c.k===k)||{min:0};
+    if(!n){ el.className='rev'; el.innerHTML=''; return; }
+    const lst=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    if(r.errs.length){
+      el.className='rev show bad';
+      el.innerHTML=`<b>Revisión automática: corrige esto</b>${lst(r.errs)}${r.tips.length?`<div class="tips">Sugerencias:${lst(r.tips)}</div>`:''}`;
+    } else if(n < campo.min){
+      el.className='rev show tip';
+      el.innerHTML=`<b>Sigue escribiendo: te faltan ${campo.min-n} palabras.</b>Explica con más detalle: ¿qué hiciste?, ¿cómo?, ¿para qué?, ¿qué aprendiste?${r.tips.length?lst(r.tips):''}`;
+    } else if(r.tips.length){
+      el.className='rev show tip';
+      el.innerHTML=`<b>Revisión automática: se entiende bien. Sugerencias para mejorar:</b>${lst(r.tips)}`;
+    } else {
+      el.className='rev show ok';
+      el.innerHTML='<b style="display:inline">✓ Revisión automática:</b> tu texto se ve claro y bien redactado.';
+    }
+  });
+}
+
+function renderDesign(){
+  $('#tpls').innerHTML = OPC.tpls.map(x=>`<button type="button" class="tpl${state.dis.tpl===x.id?' on':''}" data-act="tpl" data-id="${x.id}"><div class="mini m-${x.id}" style="--sw:${state.dis.color}"></div><b>${x.n}</b><small>${x.d}</small></button>`).join('');
+  $('#swatches').innerHTML = OPC.colores.map(c=>`<button type="button" class="sw${state.dis.color===c?' on':''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Color ${c}"></button>`).join('');
+}
+
+function renderPhoto(){
+  const b=$('#photoBox');
+  b.innerHTML = state.p.foto ? `<img src="${state.p.foto}" alt="Tu foto">` : 'Sin foto';
+}
+
+function updateCounters(){
+  $$('[data-count]').forEach(el=>{
+    const len=t(getP(el.dataset.count)).length, min=+el.dataset.min, max=+el.dataset.max;
+    el.textContent = len<min ? `${len} caracteres · mínimo ${min}` : `${len} / ${max} caracteres`;
+    el.classList.toggle('bad', len>0 && len<min);
+    el.classList.toggle('good', len>=min);
+  });
+  $$('[data-wc]').forEach(el=>{
+    const n=wc(getP(el.dataset.wc)), min=+el.dataset.min;
+    el.textContent = !min ? `${n} palabras` : (n<min ? `${n} palabras · mínimo ${min}` : `${n} palabras ✓`);
+    el.classList.toggle('bad', !!min && n>0 && n<min);
+    el.classList.toggle('good', !!min && n>=min);
+  });
+}
+function updateConditionals(){
+  $$('[data-show-if]').forEach(el=>{
+    const [k,v]=el.dataset.showIf.split('=');
+    el.classList.toggle('hide', getP(k)!==v);
+  });
+  $$('[data-show-has]').forEach(el=>{
+    const [k,v]=el.dataset.showHas.split('|');
+    el.classList.toggle('hide', !(getP(k)||[]).includes(v));
+  });
+}
+
+/* =================== Validación =================== */
+function validate(rev){
+  rev = rev || revisarTodo();
+  const s=state, e=[[],[],[],[],[]], p=s.p;
+  const malos = k => rev[k] && rev[k].errs.length;
+  if(!t(p.nombre)) e[0].push('Escribe tu nombre.');
+  if(!t(p.apellidos)) e[0].push('Escribe tus apellidos.');
+  if(p.tel.replace(/\D/g,'').length<10) e[0].push('Escribe tu teléfono a 10 dígitos.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t(p.correo))) e[0].push('Escribe un correo electrónico válido.');
+  if(!p.estado) e[0].push('Selecciona tu estado.');
+  if(!t(p.ciudad)) e[0].push('Escribe tu municipio o ciudad.');
+  const med=p.medios;
+  if(!med.includes('Correo electrónico personal') || !med.includes('Teléfono celular'))
+    e[0].push('Medios de contacto: un CV siempre debe incluir correo electrónico y teléfono celular. Selecciónalos.');
+  const noAprop=med.filter(m=>OPC.mediosFb[m] && !OPC.mediosFb[m][0]);
+  if(noAprop.length) e[0].push(`Medios de contacto: lee la explicación y quita los no apropiados (${noAprop.join(', ')}).`);
+  if(med.includes('LinkedIn') && !t(p.linkedin)) e[0].push('Escribe tu perfil de LinkedIn o quita esa opción.');
+  if(med.includes('Portafolio o sitio web de trabajos') && !t(p.portafolio)) e[0].push('Escribe la dirección de tu portafolio o quita esa opción.');
+  if(med.includes('Correo institucional de la escuela') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t(p.correoInst))) e[0].push('Escribe un correo institucional válido o quita esa opción.');
+
+  const pf=s.perfil;
+  if(pf.palabras.length<3) e[1].push('Elige al menos 3 palabras que te describan (pregunta 1).');
+  [['fortalezas','Pregunta 2'],['aprender','Pregunta 4'],['aportar','Pregunta 6']].forEach(([k,n])=>{
+    const c=wc(pf[k]);
+    if(c<MIN_PAL) e[1].push(`${n}: escribe al menos ${MIN_PAL} palabras (llevas ${c}).`);
+    if(malos('perfil.'+k)) e[1].push(`${n}: corrige lo que marca la revisión automática.`);
+  });
+  if(!areaTxt()) e[1].push('Indica el área que te gustaría explorar (pregunta 7).');
+  if(t(pf.resumen).length<150) e[1].push('Tu presentación debe tener al menos 150 caracteres.');
+  if(malos('perfil.resumen')) e[1].push('Tu presentación: corrige lo que marca la revisión automática.');
+
+  const ed=s.edu;
+  if(!t(ed.escuela)) e[2].push('Escribe el nombre de tu bachillerato.');
+  if(!ed.estatus) e[2].push('Indica si estás cursando o ya concluiste el bachillerato.');
+  if(ed.estatus==='Cursando' && !ed.semestre) e[2].push('Selecciona el semestre que cursas.');
+  if(!s.sinExp){
+    const okExp = s.exp.filter(x=>t(x.rol)&&t(x.lugar));
+    if(!okExp.length) e[2].push('Agrega al menos una experiencia (con rol y lugar) o marca que aún no tienes.');
+  }
+  s.cursos.forEach((c,i)=>{ if(!t(c.nombre)) e[2].push(`Escribe el nombre del curso ${i+1} o quítalo.`); });
+  if(!s.sinExp) s.exp.forEach((x,i)=>{ if(malos(`exp.${i}.desc`)) e[2].push(`Experiencia ${i+1}: corrige lo que marca la revisión automática.`); });
+
+  if(s.comp.length<3) e[3].push('Elige al menos 3 competencias personales.');
+  s.comp.forEach((c,i)=>{
+    if(t(c.ej).length<20) e[3].push(`Escribe un ejemplo (mín. 20 caracteres) para “${c.n}”.`);
+    else if(malos(`comp.${i}.ej`)) e[3].push(`Ejemplo de “${c.n}”: corrige lo que marca la revisión automática.`);
+  });
+  if(Object.values(s.dig).filter(Boolean).length<2) e[3].push('Indica tu nivel en al menos 2 habilidades digitales.');
+  s.idiomas.forEach((x,i)=>{ if(!x.idioma||!x.nivel) e[3].push(`Completa idioma y nivel del idioma ${i+1} o quítalo.`); });
+
+  const ok = s.logros.filter((l,i)=>logroOk(l,i,rev));
+  if(ok.length<2) e[4].push(`Responde al menos 2 preguntas con ${MIN_PAL} palabras o más y su título (llevas ${ok.length} completas).`);
+  s.logros.forEach((l,i)=>{
+    if(!t(l.r)) return;
+    if(malos(`logros.${i}.r`)) e[4].push(`Logro ${i+1}: corrige lo que marca la revisión automática.`);
+    else if(l.incluir && wc(l.r)<MIN_PAL) e[4].push(`Logro ${i+1}: complétalo a ${MIN_PAL} palabras o desmarca “Incluir en mi CV”.`);
+    else if(l.incluir && !t(l.titulo)) e[4].push(`Logro ${i+1}: escribe su título breve.`);
+  });
+  if(!s.logros.some((l,i)=>l.incluir && logroOk(l,i,rev))) e[4].push('Marca al menos un logro completo para incluirlo en tu CV.');
+  return e;
+}
+
+/* =================== Navegación =================== */
+const tried = new Set();
+function renderStepper(errs){
+  $('#stepper').innerHTML = STEPS.map((n,i)=>{
+    const ok = i<5 && errs[i].length===0;
+    return `<button type="button" class="st${i===state.step?' cur':''}${ok?' ok':''}" data-act="go" data-step="${i}"><b>${ok?'✓':i+1}</b><span>${window.innerWidth<700?SHORT[i]:n}</span></button>`;
+  }).join('');
+}
+function renderWarn(errs){
+  const w=$('#stepWarn'), i=state.step;
+  if(i<5 && tried.has(i) && errs[i].length){
+    w.innerHTML = `<b>Te falta completar:</b><ul>${errs[i].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    w.classList.remove('hide');
+  } else w.classList.add('hide');
+}
+function renderPending(errs){
+  const all = errs.flat().length;
+  $('#pending').innerHTML = all===0
+    ? `<div class="allok">¡Todo listo! Revisa la vista previa una última vez y descarga tu CV.</div>`
+    : errs.map((list,i)=> list.length ? `<div class="pend"><b>Rubro ${i+1} · ${STEPS[i]}</b><ul>${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="btn ghost small" data-act="go" data-step="${i}">Ir a completar</button></div>` : '').join('');
+}
+function showStep(i){
+  state.step=i;
+  $$('.step').forEach(s=>s.classList.toggle('cur', +s.dataset.step===i));
+  $('#btnPrev').style.visibility = i===0 ? 'hidden':'visible';
+  $('#btnNext').classList.toggle('hide', i===5);
+  refresh();
+  save();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* =================== Currículum =================== */
+function sec(title, inner, cls){ return inner ? `<section class="cv-sec ${cls||''}"><h3 class="cv-sec-title">${title}</h3>${inner}</section>` : ''; }
+function dots(level){ const n=OPC.niveles.indexOf(level)+1; return `<span class="dots">${[1,2,3].map(k=>`<span class="${k<=n?'on':''}"></span>`).join('')}</span>`; }
+
+function renderCV(){
+  const s=state, p=s.p, pf=s.perfil, ed=s.edu, cv=$('#cv');
+  cv.className = 'cv tpl-'+s.dis.tpl + (cv.classList.contains('exporting')?' exporting':'');
+  cv.style.setProperty('--acc', s.dis.color);
+  cv.style.setProperty('--acc-soft', hexA(s.dis.color, .09));
+
+  const nombre = [t(p.nombre),t(p.apellidos)].filter(Boolean).join(' ');
+  const area = areaTxt();
+  const tag = 'Estudiante de bachillerato' + (t(ed.especialidad)?` · ${esc(t(ed.especialidad))}`:'') + (area?` · Interés en ${esc(area)}`:'');
+  const lugar = [t(p.ciudad),p.estado].filter(Boolean).join(', ');
+  const edad = p.edad ? (p.edad.includes('más')?p.edad.replace(' o más',' años o más'):p.edad+' años') : '';
+  const tiene = m => p.medios.includes(m);
+  const medios = [
+    ['Teléfono', p.tel],
+    ['WhatsApp', tiene('WhatsApp') ? (t(p.whats) && p.whats.replace(/\D/g,'')!==p.tel.replace(/\D/g,'') ? p.whats : (t(p.tel)?'Mismo número':'')) : ''],
+    ['Correo', p.correo],
+    ['Correo institucional', tiene('Correo institucional de la escuela') ? p.correoInst : ''],
+    ['LinkedIn', tiene('LinkedIn') ? p.linkedin : ''],
+    ['Portafolio', tiene('Portafolio o sitio web de trabajos') ? p.portafolio : '']
+  ].filter(x=>t(x[1]));
+  const hcontact = [...medios.filter(x=>x[1]!=='Mismo número').map(x=>x[0]==='WhatsApp'?'WhatsApp '+t(x[1]):t(x[1])), lugar]
+    .filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+
+  // --- Lateral ---
+  const contacto = [...medios, ['Ubicación',lugar], ['Edad',edad]]
+    .filter(x=>t(x[1])).map(x=>`<div class="ci"><b>${x[0]}</b>${esc(t(x[1]))}</div>`).join('');
+  const cualidades = pf.palabras.length ? `<div class="cv-tags">${pf.palabras.map(w=>`<span>${esc(g(w))}</span>`).join('')}</div>` : '';
+  const digs = OPC.dig.filter(d=>s.dig[d]).map(d=>`<div class="lv"><span>${esc(d)}</span>${dots(s.dig[d])}</div>`).join('');
+  const idiomas = `<div class="lv"><span>Español</span><span class="cv-it-meta">Lengua materna</span></div>` +
+    s.idiomas.filter(x=>x.idioma).map(x=>`<div class="lv"><span>${esc(x.idioma)}</span><span class="cv-it-meta">${esc(x.nivel)}</span></div>`).join('');
+  const dispo = p.dispo.length ? `<p>${esc(p.dispo.join(' · '))}</p>` : '';
+  const intereses = pf.actividades.length ? `<p>${esc(pf.actividades.join(' · '))}</p>` : '';
+
+  const side = sec('Contacto',contacto,'side-contact') + sec('Cualidades',cualidades) + sec('Habilidades digitales',digs) +
+               sec('Idiomas',idiomas) + sec('Disponibilidad',dispo) + sec('Intereses',intereses);
+
+  // --- Principal ---
+  const perfil = t(pf.resumen) ? `<p>${esc(t(pf.resumen))}</p>` : `<p class="ph">Aquí aparecerá tu presentación personal (rubro 2).</p>`;
+
+  let form = '';
+  if(t(ed.escuela) || ed.estatus){
+    const tipo = ed.tipo && ed.tipo!=='Otro' ? ' '+ed.tipo.replace(/\s*\(.*\)$/,'') : '';
+    const fin = ed.estatus==='Concluido' ? (ed.fin||'') : (ed.fin ? ed.fin+' (estimado)' : 'actualidad');
+    const periodo = ed.inicio ? `${ed.inicio} – ${fin}` : (ed.estatus==='Concluido' && ed.fin ? `Concluido en ${ed.fin}` : '');
+    const situ = ed.estatus==='Cursando' ? `Cursando ${ed.semestre||''}`.trim() : (ed.estatus||'');
+    const meta = [periodo, situ, t(ed.promedio)?`Promedio: ${t(ed.promedio)}`:''].filter(Boolean).join(' · ');
+    form += `<div class="cv-item"><div class="cv-it-title">Bachillerato${esc(tipo)}${t(ed.especialidad)?` — ${esc(t(ed.especialidad))}`:''}</div>
+      <div>${esc(t(ed.escuela))}</div><div class="cv-it-meta">${esc(meta)}</div></div>`;
+  }
+  if(t(ed.secundaria)){
+    form += `<div class="cv-item"><div class="cv-it-title">Secundaria</div><div>${esc(t(ed.secundaria))}</div>${ed.secFin?`<div class="cv-it-meta">Concluida en ${esc(ed.secFin)}</div>`:''}</div>`;
+  }
+  const cursos = s.cursos.filter(c=>t(c.nombre)).map(c=>`<div class="cv-item"><div class="cv-it-title">${esc(t(c.nombre))}</div><div class="cv-it-meta">${esc([t(c.inst),c.anio].filter(Boolean).join(' · '))}</div></div>`).join('');
+
+  const exp = s.sinExp ? '' : s.exp.filter(x=>t(x.rol)||t(x.lugar)).map(x=>`<div class="cv-item">
+      <div class="cv-it-title">${esc(t(x.rol))}${x.tipo?`<span class="badge">${esc(x.tipo)}</span>`:''}</div>
+      <div class="cv-it-meta">${esc([t(x.lugar),t(x.periodo)].filter(Boolean).join(' · '))}</div>
+      ${t(x.desc)?`<div class="cv-it-text">${esc(t(x.desc))}</div>`:''}</div>`).join('');
+
+  const comps = s.comp.length ? `<ul class="cv-list">${s.comp.map(c=>`<li class="cv-item"><b>${esc(c.n)}.</b> ${esc(t(c.ej))}</li>`).join('')}</ul>` : '';
+
+  const logros = s.logros.filter(l=>l.incluir && t(l.r) && t(l.titulo)).map(l=>`<div class="cv-item">
+      <div class="cv-it-title">${esc(t(l.titulo))}${l.tipo?`<span class="badge">${esc(l.tipo)}</span>`:''}</div>
+      <div class="cv-it-text">${esc(t(l.r))}</div></div>`).join('');
+
+  const main = sec('Perfil',perfil) + sec('Formación académica',form) + sec('Cursos y talleres',cursos) +
+               sec('Experiencia',exp) + sec('Competencias',comps) + sec('Logros',logros);
+
+  cv.innerHTML = `
+    <header class="cv-head">
+      ${p.foto?`<img class="cv-photo" src="${p.foto}" alt="">`:''}
+      <div>
+        <h1 class="cv-name">${nombre?esc(nombre):'<span class="ph">Tu nombre completo</span>'}</h1>
+        <div class="cv-tag">${tag}</div>
+        ${hcontact?`<div class="cv-hcontact">${hcontact}</div>`:''}
+      </div>
+    </header>
+    <div class="cv-body"><aside class="cv-side">${side}</aside><div class="cv-main">${main}</div></div>`;
+  fitPreview();
+}
+
+function fitPreview(){
+  const wrap=$('#prevWrap'), sc=$('#scaler'), cv=$('#cv');
+  const w = wrap.clientWidth; if(!w) return;
+  const s = Math.min(1, w/794);
+  sc.style.transform = `scale(${s})`;
+  wrap.style.height = (cv.offsetHeight*s)+'px';
+}
+
+/* =================== Refresco general =================== */
+let rT;
+function refresh(){
+  const rev=revisarTodo(), errs=validate(rev);
+  renderStepper(errs); renderWarn(errs);
+  if(state.step===5) renderPending(errs);
+  renderCV(); updateCounters(); updateConditionals(); updateCompStatus(); markLogros(rev); updateReviews(rev); renderMediosFb();
+}
+function changed(){ save(); clearTimeout(rT); rT=setTimeout(refresh,120); }
+function renderAll(){
+  initSelects(document);
+  renderChips(); renderCursos(); renderExp(); renderIdiomas(); renderComp(); renderDig(); renderLogros(); renderDesign(); renderPhoto();
+  fill(document);
+  showStep(state.step);
+}
+
+/* =================== Borrador de presentación =================== */
+function genResumen(){
+  const pf=state.perfil, ed=state.edu, area=areaTxt();
+  const parts=[];
+  if(pf.palabras.length) parts.push(`Soy una persona ${list(pf.palabras.map(w=>g(w).toLowerCase()))}.`);
+  let est = ed.estatus==='Concluido' ? 'Concluí el bachillerato' : 'Estudio el bachillerato';
+  if(t(ed.especialidad)) est += ` con formación en ${t(ed.especialidad)}`;
+  if(area) est += ` y me interesa desarrollarme en el área de ${area.toLowerCase()}`;
+  parts.push(est+'.');
+  // De las respuestas largas se toma solo la primera idea, para no pasar de 650 caracteres
+  if(t(pf.fortalezas)) parts.push(`Entre mis fortalezas destaco que ${lower1(idea(pf.fortalezas, /^(entre mis|mis principales|mis) fortalezas (son|están|estan)[:\s]*/i))}.`);
+  if(pf.equipo.length) parts.push(`Cuando trabajo en equipo, ${list(pf.equipo.map(lower1))}.`);
+  if(t(pf.aprender)) parts.push(`Me interesa aprender ${idea(pf.aprender, /^(me interesa|quiero|me gustar[íi]a) aprender\s*/i).replace(/^(A|Á|El|La|Los|Las|Un|Una|Más|Sobre|Cómo|Como|Programar|Manejar|Usar|Hablar|Mejorar)\b/, w=>w.toLowerCase())}.`);
+  if(t(pf.aportar)) parts.push(`Me gustaría aportar ${lower1(idea(pf.aportar, /^(me gustar[íi]a|quiero|puedo) aportar\s*/i))}.`);
+  if(pf.actividades.length) parts.push(`Disfruto actividades como ${list(pf.actividades.map(a=>a.toLowerCase()))}.`);
+  let out='';
+  for(const pt of parts){ if((out+' '+pt).trim().length<=650) out=(out+' '+pt).trim(); }
+  return out;
+}
+/* Primera idea de una respuesta: primera oración, recortada a ~22 palabras en una coma si es necesario */
+function idea(s, quitarInicio){
+  let x = t(s).split(/(?<=[.!?])\s+/)[0];
+  x = noDot(x);
+  if(quitarInicio) x = x.replace(quitarInicio,'');
+  x = x.replace(/^(que|porque)\s+/i,'');
+  const ws = x.split(/\s+/);
+  if(ws.length>22){
+    let cut = ws.slice(0,22).join(' ');
+    const c = cut.lastIndexOf(',');
+    cut = c>cut.length*0.4 ? cut.slice(0,c) : cut.replace(/\s+(y|o|de|que|en|para|con|a|el|la|los|las|mi|mis|un|una)$/i,'');
+    x = cut;
+  }
+  return x.replace(/[,;:\s]+$/,'');
+}
+
+/* =================== Foto =================== */
+$('#photoIn').addEventListener('change', e=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ toast('Elige un archivo de imagen.'); return; }
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const side=Math.min(img.width,img.height), size=Math.min(360,side);
+      const c=document.createElement('canvas'); c.width=c.height=size;
+      c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+      state.p.foto=c.toDataURL('image/jpeg',.85);
+      renderPhoto(); changed();
+    };
+    img.onerror=()=>toast('No se pudo leer la imagen.');
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+
+/* =================== Respaldo =================== */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='respaldo_cv_'+fileBase()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('#importIn').addEventListener('change', e=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{ const data=JSON.parse(rd.result); if(!isObj(data)||!data.p) throw 0;
+      state=normalize(merge(def(),data)); state.step=0; renderAll(); save(); toast('Respaldo cargado.');
+    }catch(err){ toast('Ese archivo no es un respaldo válido.'); }
+  };
+  rd.readAsText(f);
+});
+function fileBase(){
+  const n=(t(state.p.nombre)+' '+t(state.p.apellidos)).trim()||'mi_cv';
+  return n.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+}
+
+/* =================== PDF =================== */
+async function descargar(){
+  const errs=validate().flat();
+  if(errs.length){ toast('Antes de descargar, completa los pendientes de la lista.'); renderPending(validate()); return; }
+  if(typeof html2pdf==='undefined'){ toast('No se cargó el generador de PDF. Usa “Imprimir / guardar como PDF”.'); return; }
+  const btn=$('#btnPdf'), cv=$('#cv');
+  btn.disabled=true; btn.textContent='Generando PDF…';
+  try{
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    cv.classList.add('exporting');
+    await html2pdf().set({
+      margin:[8,0,8,0],
+      filename:'CV_'+fileBase()+'.pdf',
+      image:{type:'jpeg',quality:0.97},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['.cv-item','.cv-sec-title','.lv']}
+    }).from(cv).save();
+    toast('¡Listo! Revisa tu carpeta de descargas.');
+  }catch(err){
+    console.error(err);
+    toast('No se pudo generar el PDF. Usa “Imprimir / guardar como PDF”.');
+  }finally{
+    cv.classList.remove('exporting');
+    btn.disabled=false; btn.textContent='Descargar mi CV en PDF';
+    fitPreview();
+  }
+}
+function imprimir(){
+  const errs=validate().flat();
+  if(errs.length && !confirm('Aún tienes pendientes. ¿Quieres imprimir de todos modos?')) return;
+  window.print();
+}
+
+/* =================== Eventos =================== */
+document.addEventListener('input', e=>{
+  const el=e.target, k=el.dataset && el.dataset.k;
+  if(!k || el.type==='checkbox') return;
+  setP(k, el.value);
+  if(k==='perfil.genero') renderChips();
+  changed(); updateCounters();
+});
+document.addEventListener('change', e=>{
+  const el=e.target, k=el.dataset && el.dataset.k;
+  if(!k || el.type!=='checkbox') return;
+  setP(k, el.checked);
+  if(k==='sinExp') renderExp();
+  changed();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.closest('.custom')){ e.preventDefault(); e.target.closest('.custom').querySelector('button').click(); }
+});
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  switch(a){
+    case 'chip': {
+      const arr=getP(b.dataset.path), v=b.dataset.val, max=+b.dataset.max;
+      const i=arr.indexOf(v);
+      if(i>-1) arr.splice(i,1);
+      else if(max && arr.length>=max){ toast(`Puedes elegir máximo ${max}. Quita una para elegir otra.`); return; }
+      else arr.push(v);
+      renderChips(); changed(); break;
+    }
+    case 'add-custom': {
+      const inp=$('#'+b.dataset.input), v=t(inp.value), arr=getP(b.dataset.path), max=+b.dataset.max;
+      if(!v) return;
+      const cap=v.charAt(0).toUpperCase()+v.slice(1);
+      if(arr.some(x=>x.toLowerCase()===cap.toLowerCase())){ inp.value=''; return; }
+      if(max && arr.length>=max){ toast(`Puedes elegir máximo ${max}. Quita una para agregar otra.`); return; }
+      arr.push(cap); inp.value=''; renderChips(); changed(); break;
+    }
+    case 'add': {
+      const path=b.dataset.path;
+      if(path==='cursos'){ state.cursos.push({nombre:'',inst:'',anio:''}); renderCursos(); }
+      if(path==='exp'){ state.exp.push({tipo:'',rol:'',lugar:'',periodo:'',desc:''}); renderExp(); }
+      if(path==='idiomas'){ state.idiomas.push({idioma:'',nivel:''}); renderIdiomas(); }
+      changed(); break;
+    }
+    case 'del': {
+      const path=b.dataset.path; state[path].splice(+b.dataset.i,1);
+      ({cursos:renderCursos,exp:renderExp,idiomas:renderIdiomas})[path]();
+      changed(); break;
+    }
+    case 'comp': {
+      const n=b.dataset.n, i=state.comp.findIndex(x=>x.n===n);
+      if(i>-1){
+        if(t(state.comp[i].ej) && !confirm(`¿Quitar “${n}”? Se borrará el ejemplo que escribiste.`)) return;
+        state.comp.splice(i,1);
+      } else {
+        if(state.comp.length>=6){ toast('Máximo 6 competencias. Quita una para elegir otra.'); return; }
+        state.comp.push({n,ej:''});
+      }
+      renderComp(); changed();
+      if(i===-1){ const ta=$(`#compGrid [data-k="comp.${state.comp.length-1}.ej"]`); if(ta) ta.focus(); }
+      break;
+    }
+    case 'dig': { const n=b.dataset.n, l=b.dataset.l; if(l) state.dig[n]=l; else delete state.dig[n]; renderDig(); changed(); break; }
+    case 'gen': {
+      const txt=genResumen();
+      if(txt.length<40){ toast('Primero responde algunas preguntas de arriba.'); return; }
+      if(t(state.perfil.resumen) && !confirm('Ya tienes un texto. ¿Quieres reemplazarlo por un borrador nuevo?')) return;
+      state.perfil.resumen=txt.slice(0,650); fill($('.step[data-step="1"]')); changed(); updateCounters();
+      toast('Borrador listo. Ahora edítalo con tus propias palabras.'); break;
+    }
+    case 'foto-del': state.p.foto=''; renderPhoto(); changed(); break;
+    case 'tpl': state.dis.tpl=b.dataset.id; renderDesign(); changed(); break;
+    case 'color': state.dis.color=b.dataset.c; renderDesign(); changed(); break;
+    case 'go': tried.add(state.step); showStep(+b.dataset.step); break;
+    case 'next': tried.add(state.step); showStep(Math.min(5,state.step+1)); break;
+    case 'prev': showStep(Math.max(0,state.step-1)); break;
+    case 'pdf': descargar(); break;
+    case 'print': imprimir(); break;
+    case 'export': exportJSON(); break;
+    case 'reset':
+      if(confirm('Se borrará TODO lo que has escrito en este navegador. ¿Continuar?')){
+        state=def(); tried.clear(); try{localStorage.removeItem(KEY)}catch(e){} renderAll(); toast('Se borró la información.');
+      }
+      break;
+    case 'prev-open': document.body.classList.add('show-prev'); requestAnimationFrame(fitPreview); break;
+    case 'prev-close': document.body.classList.remove('show-prev'); break;
+  }
+});
+window.addEventListener('resize', ()=>{ fitPreview(); renderStepper(validate()); });
+if('ResizeObserver' in window) new ResizeObserver(fitPreview).observe($('#prevWrap'));
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
+
+renderAll();
+})();
+</script>
+</body>
+</html>
